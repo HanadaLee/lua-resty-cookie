@@ -140,3 +140,27 @@ token
 true
 --- no_error_log
 [error]
+
+
+=== TEST 3: singleton values retain their original value and list identity
+--- http_config eval: $::HttpConfig
+--- config
+    location /t {
+        content_by_lua_block {
+            local cookie = require("resty.cookie"):new()
+            cookie:get_all().a = "edited"
+            local values = cookie:get_all_for("a")
+            assert(values == cookie:get_all_for("a"))
+            ngx.say(values[1], ":", cookie:get("a"))
+            ngx.say(#cookie:get_all_for("empty"))
+        }
+    }
+--- request
+GET /t
+--- more_headers
+Cookie: a=original; empty=
+--- response_body
+original:edited
+1
+--- no_error_log
+[error]

@@ -95,11 +95,13 @@ local function get_cookie_table(text_cookie)
 
             cookie_table[key] = value
             local values = multiple_value_cookie_table[key]
-            if not values then
-                values = {}
-                multiple_value_cookie_table[key] = values
+            if values == nil then
+                multiple_value_cookie_table[key] = value
+            elseif type(values) == "string" then
+                multiple_value_cookie_table[key] = { values, value }
+            else
+                values[#values + 1] = value
             end
-            values[#values + 1] = value
         end
 
         start = separator + 1
@@ -151,7 +153,12 @@ function _M.get_all_for(self, key)
             get_cookie_table(self._cookie)
     end
 
-    return self.multiple_value_cookie_table[key]
+    local values = self.multiple_value_cookie_table[key]
+    if type(values) == "string" then
+        values = { values }
+        self.multiple_value_cookie_table[key] = values
+    end
+    return values
 end
 
 function _M.get_cookie_size(self)
