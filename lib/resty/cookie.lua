@@ -29,7 +29,7 @@ end
 
 local _M = new_tab(0, 2)
 
-_M._VERSION = '0.5.0'
+_M._VERSION = '0.5.1'
 
 
 local function get_cookie_table(text_cookie)
